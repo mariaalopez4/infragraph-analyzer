@@ -9,7 +9,7 @@ In modern infrastructure, security vulnerabilities rarely occur in a vacuum. A l
 ```mermaid
 graph LR
     H1["(:Host {name: 'srv-web'})"] -->|EXPOSES| V["(:Vulnerability {cve: 'CVE-2023-38606'})"]
-    U["(:User {name: 'deploy_dev'})"] -->|HAS_SESSION| H1
+    U["(:User {username: 'deploy_user'})"] -->|HAS_SESSION| H1
     U -->|CAN_SSH_TO| H2["(:Host {name: 'srv-internal'})"]
     H2 -->|ACCESSES| CA["(:CriticalAsset {name: 'db-production'})"]
 ```
@@ -44,13 +44,13 @@ Analyzes whether a lateral movement path exists between an initial entry host an
   "found": true,
   "hops_count": 4,
   "attack_vector": [
-    { "step": 1, "node": "srv-web", "type": "Host", "detail": "Internet-facing entry host" },
-    { "step": 2, "node": "CVE-2023-38606", "type": "Vulnerability", "detail": "Exploited to access local session" },
-    { "step": 3, "node": "deploy_dev", "type": "User", "detail": "Compromised credential reused for pivot" },
-    { "step": 4, "node": "srv-internal", "type": "Host", "detail": "Internal host reachable via SSH" },
-    { "step": 5, "node": "db-production", "type": "CriticalAsset", "detail": "Target asset reached" }
+    { "step": 1, "node": "srv-web", "type": "Host", "action": "Entry point (Internet exposed)" },
+    { "step": 2, "node": "CVE-2023-38606", "type": "Vulnerability", "action": "Exploitation of CRITICAL CVE (CVSS 9.8) allows session theft" },
+    { "step": 3, "node": "deploy_user", "type": "User", "action": "Compromised credential used for lateral pivot" },
+    { "step": 4, "node": "srv-internal", "type": "Host", "action": "Lateral SSH movement to internal host" },
+    { "step": 5, "node": "db-production", "type": "CriticalAsset", "action": "Target critical asset reached (Data breach achieved)" }
   ],
-  "chokepoints": ["deploy_dev", "srv-internal"]
+  "chokepoints": ["deploy_user", "srv-internal"]
 }
 ```
 
@@ -69,9 +69,9 @@ Analyzes whether a lateral movement path exists between an initial entry host an
 - [x] Domain model and API contract specifications (`docs/phase_2_prd_data_model.md`).
 
 ### Phase 2: Core Engine & REST API (In Progress)
-- [ ] Pydantic v2 schemas for domain entities (`Host`, `Vulnerability`, `User`, `CriticalAsset`).
-- [ ] Declarative JSON scenario loader (`scenarios/` test fixtures).
-- [ ] Neo4j graph repository and Cypher shortest-path algorithms.
+- [x] Pydantic v2 schemas for domain entities (`Host`, `Vulnerability`, `User`, `CriticalAsset`).
+- [x] Declarative JSON scenario loader (`scenarios/` test fixtures).
+- [x] Neo4j graph repository and Cypher shortest-path algorithms.
 - [ ] FastAPI endpoints: `/api/v1/attack-path`, `/api/v1/critical-nodes`, and `/api/v1/scenarios/seed`.
 - [ ] Docker Compose setup with automated seed data loading.
 - [ ] Integration test suite with pytest.
