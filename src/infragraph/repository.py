@@ -126,8 +126,7 @@ def _build_risk_reason(
         prefix = "Privileged account" if is_privileged else "User account"
         if reachable_assets > 0:
             return (
-                f"{prefix} with lateral reach to "
-                f"{reachable_assets} critical asset(s)"
+                f"{prefix} with lateral reach to {reachable_assets} critical asset(s)"
             )
         return f"{prefix} with {connected_count} active host connection(s)"
 
@@ -215,9 +214,7 @@ class GraphRepository:
 
         grouped_rels: dict[RelationshipType, list[dict[str, str]]] = defaultdict(list)
         for rel in scenario.relationships:
-            grouped_rels[rel.type].append(
-                {"source": rel.source, "target": rel.target}
-            )
+            grouped_rels[rel.type].append({"source": rel.source, "target": rel.target})
 
         for rel_type, rel_items in grouped_rels.items():
             tx.run(_RELATIONSHIP_QUERIES[rel_type], rels=rel_items)

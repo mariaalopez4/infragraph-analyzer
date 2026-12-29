@@ -98,9 +98,7 @@ class User(BaseEntity):
     username: str = Field(
         ..., min_length=1, description="Unique account or service username"
     )
-    role: str = Field(
-        default="User", description="Functional role or group membership"
-    )
+    role: str = Field(default="User", description="Functional role or group membership")
     is_privileged: bool = Field(
         default=False,
         description="Whether the account possesses elevated/administrator privileges",
@@ -131,9 +129,7 @@ class CriticalAsset(BaseEntity):
 class Relationship(BaseEntity):
     """Represents a directed relationship between two entities in the graph."""
 
-    source: str = Field(
-        ..., min_length=1, description="Identifier of the origin node"
-    )
+    source: str = Field(..., min_length=1, description="Identifier of the origin node")
     type: RelationshipType = Field(
         ..., description="Type of directed relationship connecting the nodes"
     )

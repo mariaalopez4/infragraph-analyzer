@@ -78,9 +78,7 @@ def test_valid_topology_scenario() -> None:
                 "cvss_score": 9.8,
             }
         ],
-        "users": [
-            {"username": "deploy_user", "role": "DevOps", "is_privileged": True}
-        ],
+        "users": [{"username": "deploy_user", "role": "DevOps", "is_privileged": True}],
         "critical_assets": [
             {
                 "id": "db-production",

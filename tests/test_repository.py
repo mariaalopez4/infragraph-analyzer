@@ -21,9 +21,7 @@ def test_seed_scenario_executes_write_transaction_and_returns_counts() -> None:
     mock_tx = MagicMock()
 
     # Execute the real _seed_transaction callback with our mocked transaction
-    mock_session.execute_write.side_effect = lambda fn, scenario: fn(
-        mock_tx, scenario
-    )
+    mock_session.execute_write.side_effect = lambda fn, scenario: fn(mock_tx, scenario)
 
     scenario = TopologyScenario.model_validate(
         {
