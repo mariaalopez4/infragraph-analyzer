@@ -18,13 +18,61 @@ Relational queries struggle to compute multi-hop reachability across large netwo
 
 ## Project Status
 
-This repository is currently under active development (v0.1.0). The domain architecture and data contracts are defined; the core engine, scenario loader, and Docker Compose stack are being implemented incrementally.
+This repository implements the **v1 MVP Core** (`v0.1.0`): deterministic shortest-path and chokepoint analysis in Neo4j, declarative JSON scenario ingestion, FastAPI REST endpoints with OpenAPI/Swagger documentation, unit test coverage, and zero-friction Docker Compose deployment.
 
 Detailed specifications:
 * [Market Benchmark and Scope (Phase 1)](docs/phase_1_benchmark_uvp.md)
 * [Product Requirements and Data Model Specification (Phase 2)](docs/phase_2_prd_data_model.md)
 
-## Planned API Contract
+## Quickstart (Docker Compose)
+
+Start Neo4j and the FastAPI server with the default `fintech_compromise.json` scenario preloaded automatically:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Once both containers report `healthy`:
+* **Swagger UI (Interactive API Docs):** http://localhost:8000/docs
+* **Health Check:** `GET http://localhost:8000/api/v1/health`
+* **Neo4j Browser:** http://localhost:7474
+
+### Try It with `curl`
+
+1. **Calculate shortest attack path** (preloaded Fintech scenario):
+```bash
+curl -X POST http://localhost:8000/api/v1/attack-path \
+  -H "Content-Type: application/json" \
+  -d '{"start_host_id": "srv-web", "target_asset_id": "db-production"}'
+```
+
+2. **Inspect top infrastructure chokepoints:**
+```bash
+curl "http://localhost:8000/api/v1/critical-nodes?limit=5"
+```
+
+3. **Switch to the segmented secure scenario (negative test):**
+```bash
+curl -X POST "http://localhost:8000/api/v1/scenarios/seed?scenario_name=scenario_secure_segmented"
+```
+
+### Local Development & Validation
+
+```bash
+pip install -e ".[dev]"
+ruff check .
+pytest
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Verifies API liveness and Neo4j connectivity (`200` / `503`). |
+| `POST` | `/api/v1/attack-path` | Computes the shortest valid attack path from an entry host to a critical asset. |
+| `GET` | `/api/v1/critical-nodes` | Ranks hosts and users by critical asset reach and graph connectivity. |
+| `POST` | `/api/v1/scenarios/seed` | Atomically loads a built-in scenario (`?scenario_name=...`) or custom JSON body into Neo4j. |
 
 ### Attack Path Audit (`POST /api/v1/attack-path`)
 
@@ -72,9 +120,10 @@ Analyzes whether a lateral movement path exists between an initial entry host an
 - [x] Pydantic v2 schemas for domain entities (`Host`, `Vulnerability`, `User`, `CriticalAsset`).
 - [x] Declarative JSON scenario loader (`scenarios/` test fixtures).
 - [x] Neo4j graph repository and Cypher shortest-path algorithms.
-- [ ] FastAPI endpoints: `/api/v1/attack-path`, `/api/v1/critical-nodes`, and `/api/v1/scenarios/seed`.
-- [ ] Docker Compose setup with automated seed data loading.
-- [ ] Integration test suite with pytest.
+- [x] FastAPI endpoints: `/api/v1/health`, `/api/v1/attack-path`, `/api/v1/critical-nodes`, and `/api/v1/scenarios/seed`.
+- [x] Docker Compose setup with automated seed data loading and healthchecks.
+- [x] Unit test suite covering models, config, DB lifecycle, loader, repository, and REST API.
+- [ ] Live Neo4j integration test suite with pytest.
 
 ### Phase 3: AI Explainer & Visualizer (v2.0)
 - [ ] GraphRAG remediation engine (translating validated graph paths into actionable patch instructions).
