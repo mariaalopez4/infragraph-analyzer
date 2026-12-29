@@ -19,41 +19,61 @@ Este documento define las normas de desarrollo y conducta técnica para cualquie
 ## 2. Estándares Tecnológicos y Comandos
 
 - **Lenguaje:** Python 3.11+
-- **Framework Web:** FastAPI (con routers modulares y OpenAPI/Swagger).
+- **Framework Web:** FastAPI con routers modulares, OpenAPI/Swagger y ciclo de vida moderno mediante `lifespan` (prohibido usar `@app.on_event`).
+- **Configuración:** `pydantic-settings` (`BaseSettings`) para la carga y validación tipada de variables de entorno.
 - **Validación y Modelado:** Pydantic v2 exclusivamente (uso de `BaseModel`, tipado estricto, sin sintaxis de Pydantic v1).
-- **Linter & Formatter:** Ruff (`line-length = 88`, ordenamiento de imports `I`).
+- **Linter & Formatter:** Ruff, siguiendo siempre la configuración definida en `pyproject.toml`.
 - **Base de Datos de Grafos:** Neo4j Community Edition (driver oficial `neo4j` para Python).
 - **Testing:** `pytest` con pruebas unitarias y de integración bien delimitadas.
-- **Comandos de validación obligatorios:** Antes de dar por cerrada una tarea de código, verificar con `ruff check .` y `pytest`.
+- **Comandos de validación obligatorios:** Antes de dar por cerrada cualquier tarea de código, verificar siempre:
+  - `ruff check .`
+  - `ruff format --check .`
+  - `pytest`
 
 ---
 
-## 3. Convenciones de Commits (Conventional Commits)
+## 3. Control de Versiones y Convenciones de Commits (Git)
 
-Todos los mensajes de Git deben seguir el estándar Conventional Commits:
-- `feat: <descripción>` para nuevas funcionalidades.
-- `fix: <descripción>` para corrección de errores.
-- `docs: <descripción>` para cambios en documentación.
-- `test: <descripción>` para añadir o modificar pruebas.
-- `refactor: <descripción>` para reestructuración de código sin alterar comportamiento.
-- `chore: <descripción>` para configuración de herramientas, dependencias o tareas auxiliares.
+- **Sin commits ni pushes autónomos:** No ejecutar `git commit` ni `git push` de forma autónoma. Al cerrar cada tarea, sugerir al usuario el comando `git commit` exacto listo para ejecutar.
+- **Conventional Commits (en inglés):** Todos los mensajes de commit sugeridos deben seguir el estándar Conventional Commits:
+  - `feat: <description>` para nuevas funcionalidades.
+  - `fix: <description>` para corrección de errores.
+  - `docs: <description>` para cambios en documentación.
+  - `test: <description>` para añadir o modificar pruebas.
+  - `refactor: <description>` para reestructuración de código sin alterar comportamiento.
+  - `chore: <description>` para configuración de herramientas, dependencias o tareas auxiliares.
 
 ---
 
 ## 4. Filosofía del Alcance (Scope Discipline)
 
-- **v1 (MVP Core):** Enfoque estricto en el motor algorítmico determinista (`shortestPath`, cuellos de botella), validación Pydantic, ingesta JSON y API REST desplegada con Docker Compose y datos seed.
-- **v2 (Diferida):** Módulo GraphRAG (LLM / AI Explainer) y UI frontend interactiva. Prohibido adelantar código de v2 durante la v1.
+- **v1 (MVP Core):** Enfoque estricto en el motor algorítmico determinista (`shortestPath`, nodos críticos / cuellos de botella), validación Pydantic v2, ingesta declarativa JSON (`scenarios/`), API REST con FastAPI y despliegue con Docker Compose y datos seed.
+- **v2 (Diferida):** Módulo GraphRAG (*AI Security Explainer / Remediation*) e interfaz web frontend interactiva. Prohibido adelantar código de v2 durante la v1.
+- **Descartado:** `Text-to-Cypher` está descartado explícitamente (para evitar alucinaciones sintácticas en consultas al grafo).
 
 ---
 
 ## 5. Seguridad y Gestión de Secretos
 
-- Prohibido escribir credenciales, URIs o contraseñas de Neo4j en texto plano dentro del código fuente.
-- Toda configuración sensible debe leerse desde variables de entorno (`.env`, ignorado en Git) y documentarse con valores ficticios en `.env.example`.
+- Prohibido escribir credenciales, URIs o contraseñas reales de Neo4j en texto plano dentro del código fuente.
+- **Prohibido leer, imprimir o modificar `.env` con valores reales.**
+- Toda configuración sensible debe leerse desde variables de entorno (`.env`, ignorado en Git) mediante `pydantic-settings`, y cualquier nueva variable debe documentarse con valores ficticios de ejemplo en `.env.example`.
 
 ---
 
 ## 6. Fuente de Verdad del Proyecto
 
-- Antes de diseñar esquemas Pydantic, consultas Cypher o endpoints, consulta obligatoriamente los documentos de especificación en `docs/phase_1_benchmark_uvp.md` y `docs/phase_2_prd_data_model.md` (y el `README.md` cuando exista).
+- Antes de diseñar esquemas Pydantic, consultas Cypher o endpoints, consulta obligatoriamente `README.md`, `docs/phase_1_benchmark_uvp.md` y `docs/phase_2_prd_data_model.md`.
+
+---
+
+## 7. Idioma y Convenciones de Código
+
+- **Idioma:**
+  - Código fuente, identificadores, nombres de tests, docstrings y mensajes de commit en **inglés** (acorde al código base y al historial Git del proyecto).
+  - Explicaciones, resúmenes y comunicación con el usuario en **español**.
+- **Estructura del repositorio:**
+  - Código de la aplicación en `src/infragraph/` (routers en `src/infragraph/routers/`).
+  - Tests en `tests/`.
+  - Escenarios declarativos JSON en `scenarios/`.
+  - Especificaciones y documentación técnica en `docs/`.
