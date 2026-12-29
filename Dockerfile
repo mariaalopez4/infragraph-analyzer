@@ -11,9 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy package configuration and source directory
+# Copy package configuration, source directory, and seed scenarios
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
+COPY scenarios/ ./scenarios/
 
 # Upgrade pip and install package with all dependencies from pyproject.toml
 RUN pip install --no-cache-dir --upgrade pip && \
@@ -23,4 +24,4 @@ RUN pip install --no-cache-dir --upgrade pip && \
 EXPOSE 8000
 
 # Start FastAPI server using Uvicorn
-CMD ["uvicorn", "src.infragraph.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "infragraph.main:app", "--host", "0.0.0.0", "--port", "8000"]
