@@ -116,14 +116,14 @@ Analyzes whether a lateral movement path exists between an initial entry host an
 - [x] Architecture design and comparative benchmark (`docs/phase_1_benchmark_uvp.md`).
 - [x] Domain model and API contract specifications (`docs/phase_2_prd_data_model.md`).
 
-### Phase 2: Core Engine & REST API (In Progress)
+### Phase 2: Core Engine & REST API (Completed)
 - [x] Pydantic v2 schemas for domain entities (`Host`, `Vulnerability`, `User`, `CriticalAsset`).
 - [x] Declarative JSON scenario loader (`scenarios/` test fixtures).
 - [x] Neo4j graph repository and Cypher shortest-path algorithms.
 - [x] FastAPI endpoints: `/api/v1/health`, `/api/v1/attack-path`, `/api/v1/critical-nodes`, and `/api/v1/scenarios/seed`.
 - [x] Docker Compose setup with automated seed data loading and healthchecks.
 - [x] Unit test suite covering models, config, DB lifecycle, loader, repository, and REST API.
-- [ ] Live Neo4j integration test suite with pytest.
+- [x] Live Neo4j integration test suite with pytest.
 
 ### Phase 3: AI Explainer & Visualizer (v2.0)
 - [ ] GraphRAG remediation engine (translating validated graph paths into actionable patch instructions).
