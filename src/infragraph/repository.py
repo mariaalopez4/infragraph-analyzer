@@ -15,6 +15,9 @@ from infragraph.models import (
     AttackStep,
     ChokepointDetail,
     CriticalNodesResponse,
+    GraphEdge,
+    GraphNode,
+    GraphResponse,
     RelationshipType,
     TopologyScenario,
 )
@@ -95,6 +98,31 @@ ORDER BY
     node_id ASC
 LIMIT $limit
 """
+
+
+_FULL_GRAPH_NODES_QUERY = """
+MATCH (n)
+WHERE n:Host OR n:Vulnerability OR n:User OR n:CriticalAsset
+RETURN
+    coalesce(n.id, n.username, n.cve_id) AS id,
+    coalesce(n.name, n.username, n.cve_id) AS label,
+    head(labels(n)) AS type,
+    properties(n) AS props
+ORDER BY type ASC, id ASC
+"""
+
+_FULL_GRAPH_EDGES_QUERY = """
+MATCH (src)-[r:EXPOSES|HAS_SESSION|CAN_SSH_TO|ACCESSES]->(dst)
+WHERE (src:Host OR src:Vulnerability OR src:User OR src:CriticalAsset)
+  AND (dst:Host OR dst:Vulnerability OR dst:User OR dst:CriticalAsset)
+RETURN
+    coalesce(src.id, src.username, src.cve_id) AS source,
+    type(r) AS rel_type,
+    coalesce(dst.id, dst.username, dst.cve_id) AS target
+ORDER BY source ASC, rel_type ASC, target ASC
+"""
+
+_NODE_IDENTITY_KEYS = frozenset({"id", "name", "username", "cve_id"})
 
 
 def _build_step_action(node_type: str, is_entry: bool, is_exposed: bool) -> str:
@@ -349,3 +377,43 @@ class GraphRepository:
             total_analyzed=total_analyzed,
             top_chokepoints=top_chokepoints,
         )
+
+    def get_full_graph(self) -> GraphResponse:
+        """Returns all infrastructure nodes and directed edges stored in Neo4j.
+
+        Explicitly restricts results to infrastructure entity labels so auxiliary
+        knowledge nodes (such as MITRE ATT&CK entries) are excluded from the UI
+        topology view.
+
+        Returns:
+            GraphResponse formatted for interactive rendering in Cytoscape.js.
+        """
+        with self._db.driver.session() as session:
+            node_records = list(session.run(_FULL_GRAPH_NODES_QUERY))
+            edge_records = list(session.run(_FULL_GRAPH_EDGES_QUERY))
+
+        nodes = [
+            GraphNode(
+                id=record["id"],
+                label=record["label"],
+                type=record["type"],
+                properties={
+                    key: value
+                    for key, value in dict(record["props"] or {}).items()
+                    if key not in _NODE_IDENTITY_KEYS
+                },
+            )
+            for record in node_records
+        ]
+
+        edges = [
+            GraphEdge(
+                id=f"{record['source']}->{record['rel_type']}->{record['target']}",
+                source=record["source"],
+                target=record["target"],
+                type=RelationshipType(record["rel_type"]),
+            )
+            for record in edge_records
+        ]
+
+        return GraphResponse(nodes=nodes, edges=edges)

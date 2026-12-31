@@ -3,7 +3,7 @@
 from typing import Any
 from unittest.mock import MagicMock
 
-from infragraph.models import TopologyScenario
+from infragraph.models import RelationshipType, TopologyScenario
 from infragraph.repository import GraphRepository
 
 
@@ -231,3 +231,90 @@ def test_get_critical_nodes_handles_empty_graph() -> None:
 
     assert response.total_analyzed == 0
     assert response.top_chokepoints == []
+
+
+def test_get_full_graph_returns_serialized_nodes_and_edges() -> None:
+    """Verifies full graph serialization, property filtering, and edge IDs."""
+    mock_db, mock_session = _build_mock_db()
+    node_records = [
+        {
+            "id": "srv-web",
+            "label": "Public Web App",
+            "type": "Host",
+            "props": {
+                "id": "srv-web",
+                "name": "Public Web App",
+                "ip": "203.0.113.15",
+                "is_exposed": True,
+            },
+        },
+        {
+            "id": "CVE-2023-38606",
+            "label": "CVE-2023-38606",
+            "type": "Vulnerability",
+            "props": {
+                "cve_id": "CVE-2023-38606",
+                "severity": "CRITICAL",
+                "cvss_score": 9.8,
+                "description": "RCE",
+            },
+        },
+        {
+            "id": "deploy_user",
+            "label": "deploy_user",
+            "type": "User",
+            "props": {
+                "username": "deploy_user",
+                "role": "DevOps",
+                "is_privileged": True,
+            },
+        },
+    ]
+    edge_records = [
+        {
+            "source": "srv-web",
+            "rel_type": "EXPOSES",
+            "target": "CVE-2023-38606",
+        },
+        {
+            "source": "deploy_user",
+            "rel_type": "HAS_SESSION",
+            "target": "srv-web",
+        },
+    ]
+    mock_session.run.side_effect = [node_records, edge_records]
+
+    repo = GraphRepository(db=mock_db)
+    response = repo.get_full_graph()
+
+    assert len(response.nodes) == 3
+    assert response.nodes[0].id == "srv-web"
+    assert response.nodes[0].label == "Public Web App"
+    assert response.nodes[0].type == "Host"
+    assert response.nodes[0].properties == {"ip": "203.0.113.15", "is_exposed": True}
+
+    assert response.nodes[1].properties == {
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "description": "RCE",
+    }
+    assert response.nodes[2].properties == {"role": "DevOps", "is_privileged": True}
+
+    assert len(response.edges) == 2
+    assert response.edges[0].id == "srv-web->EXPOSES->CVE-2023-38606"
+    assert response.edges[0].type == RelationshipType.EXPOSES
+    assert response.edges[1].id == "deploy_user->HAS_SESSION->srv-web"
+    assert response.edges[1].type == RelationshipType.HAS_SESSION
+    assert mock_session.run.call_count == 2
+
+
+def test_get_full_graph_handles_empty_graph() -> None:
+    """Verifies empty Neo4j database returns empty nodes and edges lists."""
+    mock_db, mock_session = _build_mock_db()
+    mock_session.run.side_effect = [[], []]
+
+    repo = GraphRepository(db=mock_db)
+    response = repo.get_full_graph()
+
+    assert response.nodes == []
+    assert response.edges == []
