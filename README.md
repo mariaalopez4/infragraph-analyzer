@@ -1,5 +1,11 @@
 # InfraGraph Analyzer
 
+[![Release](https://img.shields.io/github/v/release/mariaalopez4/infragraph-analyzer)](https://github.com/mariaalopez4/infragraph-analyzer/releases)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Neo4j](https://img.shields.io/badge/Neo4j-4581C3?logo=neo4j&logoColor=white)
+[![License: MIT](https://img.shields.io/github/license/mariaalopez4/infragraph-analyzer)](LICENSE)
+
 Graph-based infrastructure attack path analysis and lateral movement engine built with Neo4j and FastAPI.
 
 ## Problem Statement
@@ -18,7 +24,7 @@ Relational queries struggle to compute multi-hop reachability across large netwo
 
 ## Project Status
 
-This repository implements the **v1 MVP Core** (`v0.1.0`): deterministic shortest-path and chokepoint analysis in Neo4j, declarative JSON scenario ingestion, FastAPI REST endpoints with OpenAPI/Swagger documentation, unit test coverage, and zero-friction Docker Compose deployment.
+This repository implements the **v1 MVP Core** (`v1.0.0`): deterministic shortest-path and chokepoint analysis in Neo4j, declarative JSON scenario ingestion, FastAPI REST endpoints with OpenAPI/Swagger documentation, unit test coverage, and zero-friction Docker Compose deployment.
 
 Detailed specifications:
 * [Market Benchmark and Scope (Phase 1)](docs/phase_1_benchmark_uvp.md)
