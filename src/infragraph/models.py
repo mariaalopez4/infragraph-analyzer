@@ -6,7 +6,7 @@ and the REST API request/response contracts.
 """
 
 from enum import StrEnum
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -256,4 +256,59 @@ class CriticalNodesResponse(BaseEntity):
     total_analyzed: int = Field(..., ge=0, description="Total nodes evaluated")
     top_chokepoints: list[ChokepointDetail] = Field(
         default_factory=list, description="Ranked list of critical chokepoints"
+    )
+
+
+class GraphNode(BaseEntity):
+    """Serialized graph node formatted for interactive UI rendering."""
+
+    id: str = Field(..., min_length=1, description="Unique identifier of the node")
+    label: str = Field(
+        ..., min_length=1, description="Human-readable label displayed in the UI"
+    )
+    type: str = Field(
+        ...,
+        min_length=1,
+        description="Entity type (Host, Vulnerability, User, CriticalAsset)",
+    )
+    properties: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Additional Neo4j node attributes shown in the UI inspector",
+    )
+
+
+class GraphEdge(BaseEntity):
+    """Serialized directed graph edge formatted for interactive UI rendering."""
+
+    id: str = Field(
+        ..., min_length=1, description="Unique identifier of the directed edge"
+    )
+    source: str = Field(..., min_length=1, description="Identifier of the origin node")
+    target: str = Field(
+        ..., min_length=1, description="Identifier of the destination node"
+    )
+    type: RelationshipType = Field(
+        ..., description="Type of directed relationship connecting source and target"
+    )
+
+
+class GraphResponse(BaseEntity):
+    """Response payload containing the full infrastructure graph topology."""
+
+    nodes: list[GraphNode] = Field(
+        default_factory=list,
+        description="All infrastructure nodes currently stored in Neo4j",
+    )
+    edges: list[GraphEdge] = Field(
+        default_factory=list,
+        description="All directed relationships between infrastructure nodes",
+    )
+
+
+class ScenarioListResponse(BaseEntity):
+    """Response payload listing available declarative JSON scenarios."""
+
+    scenarios: list[str] = Field(
+        default_factory=list,
+        description="Sorted list of available scenario filenames",
     )

@@ -9,7 +9,12 @@ from infragraph.models import (
     AttackStep,
     ChokepointDetail,
     CriticalNodesResponse,
+    GraphEdge,
+    GraphNode,
+    GraphResponse,
     Host,
+    RelationshipType,
+    ScenarioListResponse,
     TopologyScenario,
     Vulnerability,
     VulnerabilitySeverity,
@@ -171,3 +176,64 @@ def test_critical_nodes_response() -> None:
     res = CriticalNodesResponse(total_analyzed=10, top_chokepoints=[chokepoint])
     assert res.total_analyzed == 10
     assert res.top_chokepoints[0].impact_percentage == 85.5
+
+
+def test_graph_response_and_elements() -> None:
+    """Verifies GraphNode, GraphEdge, and GraphResponse validation and defaults."""
+    node_with_props = GraphNode(
+        id="srv-web",
+        label="Public Web App",
+        type="Host",
+        properties={"ip": "203.0.113.15", "is_exposed": True},
+    )
+    node_default_props = GraphNode(
+        id="CVE-2023-38606",
+        label="CVE-2023-38606",
+        type="Vulnerability",
+    )
+    assert node_default_props.properties == {}
+
+    edge = GraphEdge(
+        id="srv-web->EXPOSES->CVE-2023-38606",
+        source="srv-web",
+        target="CVE-2023-38606",
+        type=RelationshipType.EXPOSES,
+    )
+    graph = GraphResponse(
+        nodes=[node_with_props, node_default_props],
+        edges=[edge],
+    )
+    assert len(graph.nodes) == 2
+    assert graph.edges[0].type == RelationshipType.EXPOSES
+    assert GraphResponse().nodes == []
+    assert GraphResponse().edges == []
+
+    # Invalid relationship type is rejected
+    with pytest.raises(ValidationError):
+        GraphEdge(
+            id="srv-web->INVALID->CVE-2023-38606",
+            source="srv-web",
+            target="CVE-2023-38606",
+            type="INVALID_REL",  # type: ignore[arg-type]
+        )
+
+    # Extra unknown fields are forbidden by BaseEntity
+    with pytest.raises(ValidationError):
+        GraphNode(
+            id="srv-web",
+            label="Public Web App",
+            type="Host",
+            unknown_field="forbidden",  # type: ignore[call-arg]
+        )
+
+
+def test_scenario_list_response() -> None:
+    """Verifies ScenarioListResponse schema and empty default."""
+    response = ScenarioListResponse(
+        scenarios=["fintech_compromise.json", "scenario_secure_segmented.json"]
+    )
+    assert response.scenarios == [
+        "fintech_compromise.json",
+        "scenario_secure_segmented.json",
+    ]
+    assert ScenarioListResponse().scenarios == []
