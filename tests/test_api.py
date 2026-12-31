@@ -13,6 +13,10 @@ from infragraph.models import (
     AttackStep,
     ChokepointDetail,
     CriticalNodesResponse,
+    GraphEdge,
+    GraphNode,
+    GraphResponse,
+    RelationshipType,
 )
 from infragraph.routers.api import get_db, get_repository
 
@@ -204,6 +208,81 @@ def test_critical_nodes_rejects_out_of_range_limit(invalid_limit: int) -> None:
 
     assert response.status_code == 422
     mock_repo.get_critical_nodes.assert_not_called()
+
+
+# ------------------------------------------------------------------------------
+# GET /api/v1/graph & GET /api/v1/scenarios
+# ------------------------------------------------------------------------------
+
+
+def test_get_full_graph_returns_nodes_and_edges() -> None:
+    """Verifies full graph endpoint serialization and repository delegation."""
+    mock_repo = MagicMock()
+    mock_repo.get_full_graph.return_value = GraphResponse(
+        nodes=[
+            GraphNode(
+                id="srv-web",
+                label="Public Web App",
+                type="Host",
+                properties={"ip": "203.0.113.15", "is_exposed": True},
+            ),
+            GraphNode(
+                id="CVE-2023-38606",
+                label="CVE-2023-38606",
+                type="Vulnerability",
+                properties={"severity": "CRITICAL", "cvss_score": 9.8},
+            ),
+        ],
+        edges=[
+            GraphEdge(
+                id="srv-web->EXPOSES->CVE-2023-38606",
+                source="srv-web",
+                target="CVE-2023-38606",
+                type=RelationshipType.EXPOSES,
+            )
+        ],
+    )
+    app.dependency_overrides[get_repository] = lambda: mock_repo
+
+    response = _client().get("/api/v1/graph")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["nodes"]) == 2
+    assert body["nodes"][0]["id"] == "srv-web"
+    assert body["nodes"][0]["properties"]["is_exposed"] is True
+    assert body["edges"] == [
+        {
+            "id": "srv-web->EXPOSES->CVE-2023-38606",
+            "source": "srv-web",
+            "target": "CVE-2023-38606",
+            "type": "EXPOSES",
+        }
+    ]
+    mock_repo.get_full_graph.assert_called_once()
+
+
+def test_get_full_graph_returns_503_on_neo4j_error() -> None:
+    """Verifies Neo4j failures on GET /api/v1/graph return HTTP 503."""
+    mock_repo = MagicMock()
+    mock_repo.get_full_graph.side_effect = ServiceUnavailable("DB Down")
+    app.dependency_overrides[get_repository] = lambda: mock_repo
+
+    response = _client().get("/api/v1/graph")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Graph database is currently unavailable."}
+
+
+def test_list_scenarios_returns_available_filenames() -> None:
+    """Verifies GET /api/v1/scenarios returns built-in scenario filenames."""
+    response = _client().get("/api/v1/scenarios")
+
+    assert response.status_code == 200
+    scenarios = response.json()["scenarios"]
+    assert "fintech_compromise.json" in scenarios
+    assert "scenario_secure_segmented.json" in scenarios
+    assert scenarios == sorted(scenarios)
 
 
 # ------------------------------------------------------------------------------

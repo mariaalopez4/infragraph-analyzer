@@ -21,12 +21,18 @@ from neo4j.exceptions import DriverError, Neo4jError
 from pydantic import Field
 
 from infragraph.db import Neo4jDatabase
-from infragraph.loader import DEFAULT_SCENARIO_NAME, load_scenario_by_name
+from infragraph.loader import (
+    DEFAULT_SCENARIO_NAME,
+    list_available_scenarios,
+    load_scenario_by_name,
+)
 from infragraph.models import (
     AttackPathRequest,
     AttackPathResponse,
     BaseEntity,
     CriticalNodesResponse,
+    GraphResponse,
+    ScenarioListResponse,
     TopologyScenario,
 )
 from infragraph.repository import GraphRepository
@@ -156,6 +162,37 @@ def get_critical_nodes(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Graph database is currently unavailable.",
         ) from exc
+
+
+@router.get(
+    "/graph",
+    response_model=GraphResponse,
+    tags=["Analysis"],
+    summary="Retrieve full infrastructure graph topology",
+)
+def get_full_graph(
+    repo: Annotated[GraphRepository, Depends(get_repository)],
+) -> GraphResponse:
+    """Returns all infrastructure nodes and directed edges for UI visualization."""
+    try:
+        return repo.get_full_graph()
+    except (DriverError, Neo4jError, OSError) as exc:
+        logger.exception("Neo4j error while fetching full graph topology.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Graph database is currently unavailable.",
+        ) from exc
+
+
+@router.get(
+    "/scenarios",
+    response_model=ScenarioListResponse,
+    tags=["Scenarios"],
+    summary="List available built-in topology scenarios",
+)
+def list_scenarios() -> ScenarioListResponse:
+    """Lists all declarative JSON scenario filenames available for seeding."""
+    return ScenarioListResponse(scenarios=list_available_scenarios())
 
 
 @router.post(
