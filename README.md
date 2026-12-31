@@ -29,20 +29,38 @@ This repository implements the **v1 MVP Core** (`v1.0.0`): deterministic shortes
 Detailed specifications:
 * [Market Benchmark and Scope (Phase 1)](docs/phase_1_benchmark_uvp.md)
 * [Product Requirements and Data Model Specification (Phase 2)](docs/phase_2_prd_data_model.md)
+* [v2.0 Interactive UI, What-If Simulator, GraphRAG & MCP Specification (Phase 3)](docs/phase_3_v2_ui_graphrag.md)
 
 ## Quickstart (Docker Compose)
 
-Start Neo4j and the FastAPI server with the default `fintech_compromise.json` scenario preloaded automatically:
+**Prerequisites:** [Git](https://git-scm.com/) and [Docker](https://docs.docker.com/get-docker/) (with Docker Compose) installed and running.
 
+1. **Clone the repository and enter the project directory:**
+```bash
+git clone https://github.com/mariaalopez4/infragraph-analyzer.git
+cd infragraph-analyzer
+```
+
+2. **Create your local environment file from the template:**
 ```bash
 cp .env.example .env
+```
+*(Uses preconfigured local development defaults for Neo4j and FastAPI; `.env` is ignored by Git.)*
+
+3. **Build and start Neo4j + FastAPI** (automatically seeds the default `fintech_compromise.json` scenario):
+```bash
 docker compose up -d --build
 ```
 
-Once both containers report `healthy`:
+Once both containers report `healthy` (check with `docker compose ps`):
 * **Swagger UI (Interactive API Docs):** http://localhost:8000/docs
 * **Health Check:** `GET http://localhost:8000/api/v1/health`
 * **Neo4j Browser:** http://localhost:7474
+
+To stop the containers when finished:
+```bash
+docker compose down
+```
 
 ### Try It with `curl`
 
@@ -65,11 +83,15 @@ curl -X POST "http://localhost:8000/api/v1/scenarios/seed?scenario_name=scenario
 
 ### Local Development & Validation
 
+Install the package with development dependencies in a Python 3.11+ virtual environment:
+
 ```bash
 pip install -e ".[dev]"
 ruff check .
+ruff format --check .
 pytest
 ```
+*(Unit tests run without external services; end-to-end Neo4j integration tests execute automatically when Neo4j is running locally and skip cleanly otherwise.)*
 
 ## API Endpoints
 
@@ -131,10 +153,12 @@ Analyzes whether a lateral movement path exists between an initial entry host an
 - [x] Unit test suite covering models, config, DB lifecycle, loader, repository, and REST API.
 - [x] Live Neo4j integration test suite with pytest.
 
-### Phase 3: AI Explainer & Visualizer (v2.0)
-- [ ] GraphRAG remediation engine (translating validated graph paths into actionable patch instructions).
-- [ ] Interactive graph topology visualizer.
+### Phase 3: Interactive Platform, GraphRAG & MCP (v2.0 — In Progress)
+- [ ] **v2.1:** Interactive graph topology web visualizer (Cytoscape.js served by FastAPI).
+- [ ] **v2.2:** Non-destructive What-If mitigation simulator (`POST /api/v1/simulate-mitigation`) and multi-path scenario.
+- [ ] **v2.3:** Grounded MITRE ATT&CK GraphRAG remediation engine using Neo4j native Vector Index.
+- [ ] **v2.4:** Deterministic MCP server exposing verified graph analysis operations to AI agents.
 
 ## License
 
-MIT License. See `LICENSE` for details.
+MIT License. See [LICENSE](LICENSE) for details.
