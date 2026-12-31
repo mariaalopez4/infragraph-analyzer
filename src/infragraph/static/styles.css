@@ -5,9 +5,13 @@
   --bg-surface: #10141b;
   --bg-elevated: #151b24;
   --bg-hover: #1b2330;
+  --canvas-dot: #202836;
+  --surface-overlay: rgba(16, 20, 27, 0.92);
+  --surface-backdrop: rgba(11, 13, 17, 0.72);
 
   --border-subtle: #202836;
   --border-strong: #2e3a4d;
+  --border-hover: #42536d;
 
   --text-primary: #e6edf6;
   --text-secondary: #9aa7b8;
@@ -19,13 +23,29 @@
   --entity-user: #a78bfa;
   --entity-asset: #f43f5e;
 
+  --btn-primary-bg: #38bdf8;
+  --btn-primary-hover: #7dd3fc;
+  --btn-primary-text: #08121c;
+
   --signal-danger: #ef4444;
   --signal-danger-bg: rgba(239, 68, 68, 0.1);
   --signal-danger-border: rgba(239, 68, 68, 0.4);
+  --signal-danger-text: #fecaca;
+  --step-num-text: #fca5a5;
 
   --signal-safe: #10b981;
   --signal-safe-bg: rgba(16, 185, 129, 0.1);
   --signal-safe-border: rgba(16, 185, 129, 0.4);
+  --signal-safe-text: #a7f3d0;
+
+  --signal-info-bg: rgba(56, 189, 248, 0.09);
+  --signal-info-border: rgba(56, 189, 248, 0.35);
+  --signal-info-text: #bae6fd;
+
+  --chokepoint-bg: rgba(245, 158, 11, 0.12);
+  --chokepoint-bg-hover: rgba(245, 158, 11, 0.22);
+  --chokepoint-border: rgba(245, 158, 11, 0.45);
+  --chokepoint-text: #fde68a;
 
   --signal-warn: #f59e0b;
   --signal-info: #38bdf8;
@@ -37,6 +57,58 @@
   --radius-md: 5px;
   --topbar-height: 58px;
   --sidebar-width: 400px;
+}
+
+/* Swiss Technical Paper Blueprint — Light Mode */
+:root[data-theme="light"] {
+  --bg-canvas: #f4f3ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8f7f3;
+  --bg-hover: #efede6;
+  --canvas-dot: #d0cdc4;
+  --surface-overlay: rgba(255, 255, 255, 0.94);
+  --surface-backdrop: rgba(244, 243, 238, 0.8);
+
+  --border-subtle: #dcd9d0;
+  --border-strong: #c2beb3;
+  --border-hover: #8f8b80;
+
+  --text-primary: #14171f;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --entity-host: #0284c7;
+  --entity-exposed: #ea580c;
+  --entity-vuln: #d97706;
+  --entity-user: #7c3aed;
+  --entity-asset: #e11d48;
+
+  --btn-primary-bg: #0284c7;
+  --btn-primary-hover: #0369a1;
+  --btn-primary-text: #ffffff;
+
+  --signal-danger: #dc2626;
+  --signal-danger-bg: rgba(220, 38, 38, 0.08);
+  --signal-danger-border: rgba(220, 38, 38, 0.35);
+  --signal-danger-text: #991b1b;
+  --step-num-text: #b91c1c;
+
+  --signal-safe: #059669;
+  --signal-safe-bg: rgba(5, 150, 105, 0.09);
+  --signal-safe-border: rgba(5, 150, 105, 0.38);
+  --signal-safe-text: #065f46;
+
+  --signal-info-bg: rgba(2, 132, 199, 0.08);
+  --signal-info-border: rgba(2, 132, 199, 0.35);
+  --signal-info-text: #075985;
+
+  --chokepoint-bg: rgba(217, 119, 6, 0.11);
+  --chokepoint-bg-hover: rgba(217, 119, 6, 0.2);
+  --chokepoint-border: rgba(217, 119, 6, 0.45);
+  --chokepoint-text: #92400e;
+
+  --signal-warn: #d97706;
+  --signal-info: #0284c7;
 }
 
 *,
@@ -178,7 +250,7 @@ body {
 
 .status-pill.status-ok {
   border-color: var(--signal-safe-border);
-  color: #a7f3d0;
+  color: var(--signal-safe-text);
 }
 
 .status-pill.status-ok .status-dot {
@@ -187,7 +259,7 @@ body {
 
 .status-pill.status-error {
   border-color: var(--signal-danger-border);
-  color: #fecaca;
+  color: var(--signal-danger-text);
 }
 
 .status-pill.status-error .status-dot {
@@ -244,13 +316,13 @@ body {
 }
 
 .btn-primary {
-  background: var(--entity-host);
-  color: #08121c;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #7dd3fc;
+  background: var(--btn-primary-hover);
 }
 
 .btn-secondary {
@@ -261,7 +333,7 @@ body {
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--bg-hover);
-  border-color: #42536d;
+  border-color: var(--border-hover);
 }
 
 .btn-ghost {
@@ -274,6 +346,13 @@ body {
   color: var(--text-primary);
   border-color: var(--border-strong);
   background: var(--bg-elevated);
+}
+
+.theme-toggle-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
 
 .icon-btn {
@@ -293,7 +372,7 @@ body {
 .icon-btn:hover {
   color: var(--text-primary);
   background: var(--bg-hover);
-  border-color: #42536d;
+  border-color: var(--border-hover);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -318,7 +397,7 @@ body {
   min-width: 0;
   min-height: 0;
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(#202836 1px, transparent 1px);
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -349,7 +428,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(16, 20, 27, 0.92);
+  background: var(--surface-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
@@ -380,7 +459,7 @@ body {
   padding: 24px;
   text-align: center;
   color: var(--text-secondary);
-  background: rgba(11, 13, 17, 0.72);
+  background: var(--surface-backdrop);
 }
 
 /* Legend */
@@ -394,7 +473,7 @@ body {
   flex-wrap: wrap;
   gap: 12px;
   padding: 7px 11px;
-  background: rgba(16, 20, 27, 0.94);
+  background: var(--surface-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
@@ -436,7 +515,7 @@ body {
 
 .swatch-asset {
   background: var(--entity-asset);
-  box-shadow: inset 0 0 0 2px #0b0d11;
+  box-shadow: inset 0 0 0 2px var(--bg-canvas);
 }
 
 .swatch-attack {
@@ -503,15 +582,15 @@ body {
 }
 
 .toast-info {
-  background: rgba(56, 189, 248, 0.09);
-  border-bottom-color: rgba(56, 189, 248, 0.35);
-  color: #bae6fd;
+  background: var(--signal-info-bg);
+  border-bottom-color: var(--signal-info-border);
+  color: var(--signal-info-text);
 }
 
 .toast-error {
   background: var(--signal-danger-bg);
   border-bottom-color: var(--signal-danger-border);
-  color: #fecaca;
+  color: var(--signal-danger-text);
 }
 
 /* Query Form */
@@ -560,13 +639,13 @@ body {
 .result-danger {
   background: var(--signal-danger-bg);
   border-color: var(--signal-danger-border);
-  color: #fecaca;
+  color: var(--signal-danger-text);
 }
 
 .result-safe {
   background: var(--signal-safe-bg);
   border-color: var(--signal-safe-border);
-  color: #a7f3d0;
+  color: var(--signal-safe-text);
 }
 
 .chokepoint-strip {
@@ -592,17 +671,17 @@ body {
 
 .chokepoint-pill {
   padding: 3px 8px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: var(--chokepoint-bg);
+  border: 1px solid var(--chokepoint-border);
   border-radius: var(--radius-sm);
-  color: #fde68a;
+  color: var(--chokepoint-text);
   font-family: var(--font-mono);
   font-size: 11px;
   cursor: pointer;
 }
 
 .chokepoint-pill:hover {
-  background: rgba(245, 158, 11, 0.22);
+  background: var(--chokepoint-bg-hover);
 }
 
 .step-list {
@@ -643,7 +722,7 @@ body {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: #fca5a5;
+  color: var(--step-num-text);
 }
 
 .step-body {

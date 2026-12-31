@@ -4,11 +4,13 @@
   "use strict";
 
   const API_BASE = "/api/v1";
+  const THEME_STORAGE_KEY = "infragraph-theme";
 
   const state = {
     cy: null,
     graphData: { nodes: [], edges: [] },
     dagreAvailable: false,
+    theme: "dark",
     toastTimer: null,
   };
 
@@ -16,6 +18,10 @@
   const dom = {
     scenarioSelect: document.getElementById("scenario-select"),
     loadScenarioBtn: document.getElementById("load-scenario-btn"),
+    themeToggleBtn: document.getElementById("theme-toggle-btn"),
+    themeIconSun: document.getElementById("theme-icon-sun"),
+    themeIconMoon: document.getElementById("theme-icon-moon"),
+    themeLabel: document.getElementById("theme-label"),
     healthPill: document.getElementById("health-pill"),
     healthLabel: document.getElementById("health-label"),
     nodeCount: document.getElementById("node-count"),
@@ -113,7 +119,54 @@
     }
   }
 
-  function buildCytoscapeStylesheet() {
+  function buildCytoscapeStylesheet(theme = "dark") {
+    const isLight = theme === "light";
+    const palette = isLight
+      ? {
+          nodeText: "#14171f",
+          labelBg: "#f4f3ee",
+          nodeBg: "#ffffff",
+          nodeBorder: "#64748b",
+          hostBg: "#e0f2fe",
+          hostBorder: "#0284c7",
+          exposedBorder: "#ea580c",
+          vulnBg: "#fef3c7",
+          vulnBorder: "#d97706",
+          userBg: "#ede9fe",
+          userBorder: "#7c3aed",
+          userPrivBorder: "#6d28d9",
+          assetBg: "#ffe4e6",
+          assetBorder: "#e11d48",
+          edgeText: "#475569",
+          edgeLine: "#94a3b8",
+          attack: "#dc2626",
+          attackEdgeText: "#991b1b",
+          chokepoint: "#d97706",
+          selectedOverlay: "#0284c7",
+        }
+      : {
+          nodeText: "#e6edf6",
+          labelBg: "#0b0d11",
+          nodeBg: "#151b24",
+          nodeBorder: "#64748b",
+          hostBg: "#102030",
+          hostBorder: "#38bdf8",
+          exposedBorder: "#f97316",
+          vulnBg: "#2a1d0b",
+          vulnBorder: "#f59e0b",
+          userBg: "#1d1630",
+          userBorder: "#a78bfa",
+          userPrivBorder: "#c4b5fd",
+          assetBg: "#2d111a",
+          assetBorder: "#f43f5e",
+          edgeText: "#8fa0b5",
+          edgeLine: "#334155",
+          attack: "#ef4444",
+          attackEdgeText: "#fecaca",
+          chokepoint: "#f59e0b",
+          selectedOverlay: "#38bdf8",
+        };
+
     return [
       {
         selector: "node",
@@ -121,17 +174,17 @@
           label: "data(label)",
           "font-family": "JetBrains Mono, monospace",
           "font-size": 10.5,
-          color: "#e6edf6",
+          color: palette.nodeText,
           "text-valign": "bottom",
           "text-halign": "center",
           "text-margin-y": 7,
-          "text-background-color": "#0b0d11",
-          "text-background-opacity": 0.88,
+          "text-background-color": palette.labelBg,
+          "text-background-opacity": 0.9,
           "text-background-padding": "2px",
           "text-background-shape": "roundrectangle",
-          "background-color": "#151b24",
+          "background-color": palette.nodeBg,
           "border-width": 2,
-          "border-color": "#64748b",
+          "border-color": palette.nodeBorder,
           width: 44,
           height: 44,
           "transition-property": "opacity, border-color, border-width",
@@ -144,14 +197,14 @@
           shape: "round-rectangle",
           width: 54,
           height: 36,
-          "background-color": "#102030",
-          "border-color": "#38bdf8",
+          "background-color": palette.hostBg,
+          "border-color": palette.hostBorder,
         },
       },
       {
         selector: 'node[type="Host"][?isExposed]',
         style: {
-          "border-color": "#f97316",
+          "border-color": palette.exposedBorder,
           "border-style": "dashed",
           "border-width": 2.5,
         },
@@ -162,8 +215,8 @@
           shape: "diamond",
           width: 46,
           height: 46,
-          "background-color": "#2a1d0b",
-          "border-color": "#f59e0b",
+          "background-color": palette.vulnBg,
+          "border-color": palette.vulnBorder,
         },
       },
       {
@@ -172,15 +225,15 @@
           shape: "hexagon",
           width: 46,
           height: 46,
-          "background-color": "#1d1630",
-          "border-color": "#a78bfa",
+          "background-color": palette.userBg,
+          "border-color": palette.userBorder,
         },
       },
       {
         selector: 'node[type="User"][?isPrivileged]',
         style: {
           "border-width": 3,
-          "border-color": "#c4b5fd",
+          "border-color": palette.userPrivBorder,
         },
       },
       {
@@ -189,8 +242,8 @@
           shape: "octagon",
           width: 54,
           height: 54,
-          "background-color": "#2d111a",
-          "border-color": "#f43f5e",
+          "background-color": palette.assetBg,
+          "border-color": palette.assetBorder,
           "border-style": "double",
           "border-width": 4,
         },
@@ -201,15 +254,15 @@
           label: "data(type)",
           "font-family": "JetBrains Mono, monospace",
           "font-size": 8.5,
-          color: "#8fa0b5",
-          "text-background-color": "#0b0d11",
-          "text-background-opacity": 0.9,
+          color: palette.edgeText,
+          "text-background-color": palette.labelBg,
+          "text-background-opacity": 0.92,
           "text-background-padding": "2px",
           "text-rotation": "autorotate",
           "curve-style": "bezier",
           width: 1.8,
-          "line-color": "#334155",
-          "target-arrow-color": "#334155",
+          "line-color": palette.edgeLine,
+          "target-arrow-color": palette.edgeLine,
           "target-arrow-shape": "triangle",
           "arrow-scale": 0.95,
           "transition-property": "opacity, line-color, width",
@@ -219,13 +272,13 @@
       {
         selector: ".dimmed",
         style: {
-          opacity: 0.2,
+          opacity: isLight ? 0.28 : 0.2,
         },
       },
       {
         selector: "node.attack-node",
         style: {
-          "border-color": "#ef4444",
+          "border-color": palette.attack,
           "border-style": "solid",
           "border-width": 3.5,
           "z-index": 20,
@@ -234,7 +287,7 @@
       {
         selector: "node.chokepoint-node",
         style: {
-          "border-color": "#f59e0b",
+          "border-color": palette.chokepoint,
           "border-style": "solid",
           "border-width": 4,
           "z-index": 25,
@@ -243,9 +296,9 @@
       {
         selector: "edge.attack-edge",
         style: {
-          "line-color": "#ef4444",
-          "target-arrow-color": "#ef4444",
-          color: "#fecaca",
+          "line-color": palette.attack,
+          "target-arrow-color": palette.attack,
+          color: palette.attackEdgeText,
           width: 3.2,
           "z-index": 20,
         },
@@ -253,12 +306,47 @@
       {
         selector: "node:selected",
         style: {
-          "overlay-color": "#38bdf8",
+          "overlay-color": palette.selectedOverlay,
           "overlay-opacity": 0.16,
           "overlay-padding": 6,
         },
       },
     ];
+  }
+
+  function getSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark") {
+        return saved;
+      }
+    } catch (_err) {
+      // Ignore storage restrictions in private browsing modes
+    }
+    return "dark";
+  }
+
+  function applyTheme(theme) {
+    const resolved = theme === "light" ? "light" : "dark";
+    state.theme = resolved;
+    document.documentElement.dataset.theme = resolved;
+
+    if (dom.themeIconSun && dom.themeIconMoon && dom.themeLabel) {
+      const isLight = resolved === "light";
+      dom.themeIconSun.classList.toggle("hidden", isLight);
+      dom.themeIconMoon.classList.toggle("hidden", !isLight);
+      dom.themeLabel.textContent = isLight ? "Oscuro" : "Claro";
+    }
+
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch (_err) {
+      // Ignore storage restrictions
+    }
+
+    if (state.cy) {
+      state.cy.style(buildCytoscapeStylesheet(resolved)).update();
+    }
   }
 
   function initCytoscape() {
@@ -267,7 +355,7 @@
     state.cy = window.cytoscape({
       container: dom.cyContainer,
       elements: [],
-      style: buildCytoscapeStylesheet(),
+      style: buildCytoscapeStylesheet(state.theme),
       minZoom: 0.3,
       maxZoom: 2.5,
       wheelSensitivity: 0.25,
@@ -762,6 +850,11 @@
   }
 
   function bindEvents() {
+    if (dom.themeToggleBtn) {
+      dom.themeToggleBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+    }
     dom.loadScenarioBtn.addEventListener("click", handleSeedScenario);
     dom.attackPathForm.addEventListener("submit", handleAnalyzeAttackPath);
     dom.clearPathBtn.addEventListener("click", clearAttackHighlight);
@@ -797,6 +890,7 @@
 
   async function bootstrap() {
     try {
+      applyTheme(getSavedTheme());
       initCytoscape();
       bindEvents();
       await refreshHealth();
