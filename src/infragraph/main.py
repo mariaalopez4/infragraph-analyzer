@@ -3,8 +3,10 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from neo4j.exceptions import DriverError, Neo4jError
 
 from infragraph import __version__
@@ -57,6 +59,18 @@ async def lifespan(fastapi_app: FastAPI) -> AsyncIterator[None]:
         db.close()
 
 
+def _resolve_static_dir() -> Path | None:
+    """Resolves the frontend static assets directory for local and Docker runs."""
+    candidates = [
+        Path(__file__).resolve().parent / "static",
+        Path.cwd() / "src" / "infragraph" / "static",
+    ]
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
 app = FastAPI(
     title="InfraGraph Analyzer",
     description=(
@@ -68,3 +82,9 @@ app = FastAPI(
 )
 
 app.include_router(api_router)
+
+_static_dir = _resolve_static_dir()
+if _static_dir is not None:
+    app.mount("/", StaticFiles(directory=_static_dir, html=True), name="static")
+else:
+    logger.warning("Static UI directory not found; serving REST API only.")

@@ -432,3 +432,41 @@ def test_lifespan_initializes_db_seeds_default_and_closes_on_shutdown() -> None:
     mock_db.verify_connectivity.assert_called()
     mock_repo.seed_scenario.assert_called_once()
     mock_db.close.assert_called_once()
+
+
+# ------------------------------------------------------------------------------
+# Static Web UI & OpenAPI Coexistence
+# ------------------------------------------------------------------------------
+
+
+def test_root_serves_web_visualizer_and_assets() -> None:
+    """Verifies GET / serves the HTML visualizer and static CSS/JS assets."""
+    client = _client()
+
+    index_response = client.get("/")
+    assert index_response.status_code == 200
+    assert "text/html" in index_response.headers["content-type"]
+    assert "InfraGraph Analyzer" in index_response.text
+
+    css_response = client.get("/styles.css")
+    assert css_response.status_code == 200
+    assert "text/css" in css_response.headers["content-type"]
+
+    js_response = client.get("/app.js")
+    assert js_response.status_code == 200
+    assert "javascript" in js_response.headers["content-type"]
+
+
+def test_swagger_docs_remain_accessible_with_static_mount() -> None:
+    """Verifies mounting StaticFiles at / does not shadow Swagger or OpenAPI."""
+    client = _client()
+
+    docs_response = client.get("/docs")
+    assert docs_response.status_code == 200
+    assert "text/html" in docs_response.headers["content-type"]
+
+    openapi_response = client.get("/openapi.json")
+    assert openapi_response.status_code == 200
+    paths = openapi_response.json()["paths"]
+    assert "/api/v1/graph" in paths
+    assert "/api/v1/scenarios" in paths
