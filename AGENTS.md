@@ -47,15 +47,20 @@ Este documento define las normas de desarrollo y conducta técnica para cualquie
 
 ## 4. Filosofía del Alcance (Scope Discipline)
 
-- **v1 (MVP Core):** Enfoque estricto en el motor algorítmico determinista (`shortestPath`, nodos críticos / cuellos de botella), validación Pydantic v2, ingesta declarativa JSON (`scenarios/`), API REST con FastAPI y despliegue con Docker Compose y datos seed.
-- **v2 (Diferida):** Módulo GraphRAG (*AI Security Explainer / Remediation*) e interfaz web frontend interactiva. Prohibido adelantar código de v2 durante la v1.
-- **Descartado:** `Text-to-Cypher` está descartado explícitamente (para evitar alucinaciones sintácticas en consultas al grafo).
+- **v1 (MVP Core — Completada):** Motor algorítmico determinista (`shortestPath`, nodos críticos / cuellos de botella), validación Pydantic v2, ingesta declarativa JSON (`scenarios/`), API REST con FastAPI y despliegue con Docker Compose y datos seed.
+- **v2 (En curso — Hitos secuenciales v2.1 → v2.4):**
+  - **v2.1:** Visualizador web interactivo ligero (HTML/CSS/JS + Cytoscape.js servido por FastAPI en `/`).
+  - **v2.2:** Simulador *What-If* de mitigación no destructivo (`POST /api/v1/simulate-mitigation`) y escenario multi-ruta.
+  - **v2.3:** GraphRAG fundamentado en catálogo MITRE ATT&CK con Vector Index nativo en Neo4j (`mock` / `gemini` / `openai` vía `httpx`).
+  - **v2.4:** Servidor MCP determinista (`src/infragraph/mcp_server.py`) sobre las operaciones ya probadas.
+  - Respetar el orden secuencial de hitos y no adelantar componentes de hitos posteriores sin cerrar el actual.
+- **Descartado:** `Text-to-Cypher` está descartado explícitamente tanto en la API como en MCP (para evitar alucinaciones sintácticas en consultas al grafo).
 
 ---
 
 ## 5. Seguridad y Gestión de Secretos
 
-- Prohibido escribir credenciales, URIs o contraseñas reales de Neo4j en texto plano dentro del código fuente.
+- Prohibido escribir credenciales, URIs, contraseñas reales de Neo4j o API keys de LLM (`GEMINI_API_KEY`, `OPENAI_API_KEY`) en texto plano dentro del código fuente o imprimirlas en logs.
 - **Prohibido leer, imprimir o modificar `.env` con valores reales.**
 - Toda configuración sensible debe leerse desde variables de entorno (`.env`, ignorado en Git) mediante `pydantic-settings`, y cualquier nueva variable debe documentarse con valores ficticios de ejemplo en `.env.example`.
 
@@ -63,7 +68,7 @@ Este documento define las normas de desarrollo y conducta técnica para cualquie
 
 ## 6. Fuente de Verdad del Proyecto
 
-- Antes de diseñar esquemas Pydantic, consultas Cypher o endpoints, consulta obligatoriamente `README.md`, `docs/phase_1_benchmark_uvp.md` y `docs/phase_2_prd_data_model.md`.
+- Antes de diseñar esquemas Pydantic, consultas Cypher, endpoints o herramientas MCP, consulta obligatoriamente `README.md`, `docs/phase_1_benchmark_uvp.md`, `docs/phase_2_prd_data_model.md` y `docs/phase_3_v2_ui_graphrag.md`.
 
 ---
 
@@ -73,7 +78,7 @@ Este documento define las normas de desarrollo y conducta técnica para cualquie
   - Código fuente, identificadores, nombres de tests, docstrings y mensajes de commit en **inglés** (acorde al código base y al historial Git del proyecto).
   - Explicaciones, resúmenes y comunicación con el usuario en **español**.
 - **Estructura del repositorio:**
-  - Código de la aplicación en `src/infragraph/` (routers en `src/infragraph/routers/`).
+  - Código de la aplicación en `src/infragraph/` (routers en `src/infragraph/routers/`, assets web en `src/infragraph/static/`).
   - Tests en `tests/`.
   - Escenarios declarativos JSON en `scenarios/`.
   - Especificaciones y documentación técnica en `docs/`.
