@@ -1,0 +1,81 @@
+{
+  "scenario_name": "Enterprise Redundant Attack Paths",
+  "version": "1.0",
+  "hosts": [
+    {
+      "id": "srv-web",
+      "name": "Public Web Gateway",
+      "ip": "203.0.113.20",
+      "is_exposed": true
+    },
+    {
+      "id": "srv-internal",
+      "name": "Core Payment API",
+      "ip": "10.0.2.40",
+      "is_exposed": false
+    },
+    {
+      "id": "srv-bastion",
+      "name": "Internal Operations Bastion",
+      "ip": "10.0.4.10",
+      "is_exposed": false
+    },
+    {
+      "id": "srv-backup",
+      "name": "Enterprise Backup Server",
+      "ip": "10.0.5.30",
+      "is_exposed": false
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2023-38606",
+      "severity": "CRITICAL",
+      "cvss_score": 9.8,
+      "description": "Remote Code Execution in Public Web Gateway"
+    },
+    {
+      "cve_id": "CVE-2024-6387",
+      "severity": "HIGH",
+      "cvss_score": 8.1,
+      "description": "OpenSSH signal handler race condition on internal bastion"
+    }
+  ],
+  "users": [
+    {
+      "username": "deploy_user",
+      "role": "DevOps",
+      "is_privileged": true
+    },
+    {
+      "username": "ops_user",
+      "role": "SRE",
+      "is_privileged": false
+    },
+    {
+      "username": "backup_admin",
+      "role": "BackupAdmin",
+      "is_privileged": true
+    }
+  ],
+  "critical_assets": [
+    {
+      "id": "db-production",
+      "name": "Enterprise Production Database",
+      "asset_type": "DATABASE",
+      "business_impact": "CATASTROPHIC"
+    }
+  ],
+  "relationships": [
+    { "source": "srv-web", "type": "EXPOSES", "target": "CVE-2023-38606" },
+    { "source": "srv-bastion", "type": "EXPOSES", "target": "CVE-2024-6387" },
+    { "source": "deploy_user", "type": "HAS_SESSION", "target": "srv-web" },
+    { "source": "deploy_user", "type": "CAN_SSH_TO", "target": "srv-internal" },
+    { "source": "srv-internal", "type": "ACCESSES", "target": "db-production" },
+    { "source": "ops_user", "type": "HAS_SESSION", "target": "srv-web" },
+    { "source": "ops_user", "type": "CAN_SSH_TO", "target": "srv-bastion" },
+    { "source": "backup_admin", "type": "HAS_SESSION", "target": "srv-bastion" },
+    { "source": "backup_admin", "type": "CAN_SSH_TO", "target": "srv-backup" },
+    { "source": "srv-backup", "type": "ACCESSES", "target": "db-production" }
+  ]
+}
